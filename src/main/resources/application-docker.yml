@@ -1,0 +1,10 @@
+# Profile ativado pelo compose. Só ajusta o que é específico do container.
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    io.github.krugerleo: INFO

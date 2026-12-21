@@ -1,0 +1,3 @@
+{"id":"1","task":"uppercase","input":"lab","expected":"LAB"}
+{"id":"2","task":"uppercase","input":"poc-0","expected":"POC-0"}
+{"id":"3","task":"uppercase","input":"spring boot 4","expected":"SPRING BOOT 4"}

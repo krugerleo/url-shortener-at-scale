@@ -1,0 +1,69 @@
+name: lab-template
+
+services:
+  # Fonte da verdade; usado pelo JPA/Flyway e pelo seed.
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lab}
+      POSTGRES_USER: ${POSTGRES_USER:-lab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 mudou o PGDATA para /var/lib/postgresql/18/docker e o VOLUME para
+      # /var/lib/postgresql. Montar em /var/lib/postgresql/data cria volume anônimo e o
+      # dado não persiste entre recriações do container.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Cache; usado pela POC 2 e pelo health check do template.
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Sobe a aplicação junto com a infraestrutura para provar o "docker compose up" completo.
+  app:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-lab}
+      DB_USER: ${POSTGRES_USER:-lab}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      APP_VERSION: ${APP_VERSION:-local}
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # /actuator/health agrega db e redis; readiness sozinho só olha o estado da app.
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  # Persistem banco e cache entre execuções; `make reset` apaga os dois.
+  pgdata:
+  redisdata:

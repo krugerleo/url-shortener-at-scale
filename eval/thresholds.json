@@ -1,0 +1,5 @@
+{
+  "min_pass_rate": 1.0,
+  "max_p95_ms": 50,
+  "max_cost_usd": 0.0
+}
