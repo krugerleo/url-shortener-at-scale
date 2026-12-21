@@ -1,0 +1,31 @@
+{
+  "scenario": "jpa-n-plus-one",
+  "base_url": "http://host.docker.internal:8080",
+  "generated_at": "2026-12-21T00:45:06.629Z",
+  "metrics": {
+    "http_reqs": {
+      "count": 16285,
+      "rate": 542.8357507618767
+    },
+    "http_req_failed": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 16285
+    },
+    "http_req_duration": {
+      "med": 2.790395,
+      "p(50)": 2.790395,
+      "p(90)": 3.584341,
+      "p(95)": 3.984962399999999,
+      "p(99)": 6.5298642,
+      "max": 25.881124,
+      "avg": 2.9385997007675804,
+      "min": 1.60972
+    },
+    "checks": {
+      "rate": 1,
+      "passes": 32570,
+      "fails": 0
+    }
+  }
+}

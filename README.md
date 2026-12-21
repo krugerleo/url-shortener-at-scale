@@ -1,71 +1,63 @@
-# lab-template
+# URL Shortener at Scale
 
-Template reproduzível para POCs de backend e IA: Java 21, Spring Boot 4, PostgreSQL 18,
-Redis 8, Flyway, Testcontainers, k6 e um harness de avaliação offline.
+Laboratório incremental de performance para uma API de encurtamento de URLs.
+O primeiro capítulo reproduz o problema de N+1 no JPA/Hibernate antes de comparar
+estratégias de carregamento.
 
-O [guia da POC 0](docs/poc-0-guia.md) explica a arquitetura, cada ferramenta,
-os fluxos de execução, as validações e um roteiro prático de aprendizagem.
+## POC 3 — baseline de N+1
 
-## Stack
+`GET /api/v1/urls` lista links e inclui o nome do proprietário. A relação
+`ShortUrl.owner` é `LAZY`; ao acessar o nome de cada proprietário, o Hibernate pode
+executar uma consulta adicional por link.
 
-| Item | Versão |
+O teste de integração insere 100 links com 100 proprietários distintos e verifica o
+número de statements SQL via Hibernate Statistics. Isso isola o custo de consultas do
+seed e deixa o resultado reproduzível em PostgreSQL real via Testcontainers.
+
+| Estratégia | SQL para 100 links | Requests k6 (2 VUs/30 s) | p95 | Falhas |
+| --- | ---: | ---: | ---: | ---: |
+| Lazy access (baseline) | 101 | 2.493 | 28,69 ms | 0% |
+| `EntityGraph(owner)` | 1 | 16.285 | 3,98 ms | 0% |
+
+Nesta execução local, o p95 caiu 86,1%. O dataset é pequeno e os números de latência
+são referências do ambiente, não promessas de produção; a contagem SQL é a evidência
+direta de que a relação deixou de gerar uma consulta por link. Resultados:
+[baseline](benchmarks/jpa-n-plus-one/20261220T234701Z-unknown) e
+[EntityGraph](benchmarks/jpa-n-plus-one/20261221T004435Z-unknown).
+
+## Rodar localmente
+
+Requisitos: JDK 21, Docker Desktop com o engine iniciado e GNU Make via Git Bash/WSL.
+
+1. Copie `.env.example` para `.env` e defina `POSTGRES_PASSWORD`.
+2. Na raiz do projeto, execute:
+
+   ```bash
+   make up
+   make seed
+   make verify
+   make bench-jpa
+   ```
+
+`make bench-jpa` roda k6 contra a listagem e salva resultado e metadados em
+`benchmarks/jpa-n-plus-one/`. Compare as execuções somente no mesmo hardware, dataset e
+cenário. `make verify` inclui o teste que mede as consultas no PostgreSQL.
+
+## Ferramentas do experimento
+
+| Ferramenta | Papel nesta POC |
 | --- | --- |
-| Java | 21 |
-| Spring Boot | 4.1.2 |
-| PostgreSQL | 18 (`postgres:18-alpine`) |
-| Redis | 8 (`redis:8-alpine`) |
-| Maven Wrapper | 3.9.9 |
-| k6 | `grafana/k6:0.57.0` |
+| Spring Data JPA + Hibernate | Mapeiam a relação lazy e executam as consultas observadas. |
+| PostgreSQL + Flyway | Fornecem schema e dados reproduzíveis no banco alvo. |
+| Hibernate Statistics | Conta os prepared statements gerados pelo ORM. |
+| Testcontainers | Executa o teste de integração com PostgreSQL real, sem H2. |
+| k6 | Mede latência e erros do endpoint sob carga. |
 
-## Quickstart (menos de 10 minutos)
+O próximo passo do experimento é comparar `EntityGraph`, `JOIN FETCH`, batch fetch e
+DTO projection, mantendo o mesmo dataset e os mesmos critérios de medição.
 
-Requisitos: Docker, Git, JDK 21 e `make` (Git Bash/WSL no Windows).
+## Infraestrutura herdada do template
 
-Para iniciar outro projeto, crie-o pelo botão **Use this template** do GitHub — nunca
-por **Fork**. Substitua os nomes abaixo pela conta e pelo repositório recém-criado.
-
-    git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
-    cd SEU_REPOSITORIO
-    cp .env.example .env   # preencha POSTGRES_PASSWORD; .env não é versionado
-    make up
-    make seed
-    make bench
-
-Tempo medido do clone ao primeiro benchmark nesta máquina: **7 min 41 s** (Windows,
-16 CPUs; cache local de Docker/Maven já aquecido). O tempo varia conforme a máquina,
-rede e caches disponíveis.
-
-O único passo manual é definir `POSTGRES_PASSWORD` no `.env`. Nenhuma senha é
-versionada; o compose falha com mensagem explícita se a variável não existir.
-
-## Comandos
-
-| Comando | O que faz |
-| --- | --- |
-| `make up` | sobe app + Postgres + Redis e espera o health |
-| `make seed` | popula 1000 linhas determinísticas |
-| `make bench` | roda o k6 smoke e salva em `benchmarks/` |
-| `make eval` | roda o harness offline e aplica thresholds |
-| `make verify` | build + testes + Testcontainers |
-| `make ci` | verify + eval + bench |
-| `make reset` | apaga volumes e recria |
-| `make down` | derruba os containers |
-
-## Endpoints
-
-- `GET /api/ping` — usado pelo k6.
-- `GET /actuator/health` — healthcheck do compose.
-- `GET /actuator/prometheus` — métricas, incluindo `lab_build`.
-
-## Estrutura
-
-    src/        aplicação
-    scripts/    seed, bench, eval e wait-for
-    bench/k6/   cenários de carga
-    eval/       dataset, thresholds e resultados
-    docs/adr/   decisões de arquitetura
-
-## Limitações conhecidas
-
-- Benchmarks rodam em notebook; variação de p95 entre execuções fica registrada.
-- O profile `docker` mostra detalhes de health; não use assim em produção.
+`GET /api/ping`, Actuator, Redis, Docker Compose, CI e o harness offline continuam como
+suporte reutilizável para os próximos capítulos. O `.env` local não deve ser versionado;
+nenhuma senha ou credencial deve entrar no repositório.

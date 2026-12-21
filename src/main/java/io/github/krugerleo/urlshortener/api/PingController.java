@@ -1,4 +1,4 @@
-package io.github.krugerleo.labtemplate.api;
+package io.github.krugerleo.urlshortener.api;
 
 import java.time.Instant;
 import java.util.Map;

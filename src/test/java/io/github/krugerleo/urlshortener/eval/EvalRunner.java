@@ -1,4 +1,4 @@
-package io.github.krugerleo.labtemplate.eval;
+package io.github.krugerleo.urlshortener.eval;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
