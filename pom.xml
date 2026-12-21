@@ -13,10 +13,10 @@
     </parent>
 
     <groupId>io.github.krugerleo</groupId>
-    <artifactId>lab-template</artifactId>
+    <artifactId>url-shortener-at-scale</artifactId>
     <version>1.0.0-SNAPSHOT</version>
-    <name>lab-template</name>
-    <description>Template reproduzível para POCs de backend e IA</description>
+    <name>url-shortener-at-scale</name>
+    <description>Laboratório de performance e escala para um URL shortener</description>
 
     <properties>
         <!-- Versão do Java no compilador e no runtime; 21 é o LTS assumido no plano. -->
@@ -41,7 +41,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
-        <!-- Configura datasource, transação e JPA; aplica a migration e permite consultar lab_item. -->
+        <!-- Configura datasource, transação e JPA para o domínio persistido no PostgreSQL. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -130,7 +130,7 @@
                         <version>3.5.0</version>
                         <configuration>
                             <!-- Classpath de teste: o harness vive em src/test/java e não vai para o jar. -->
-                            <mainClass>io.github.krugerleo.labtemplate.eval.EvalRunner</mainClass>
+                            <mainClass>io.github.krugerleo.urlshortener.eval.EvalRunner</mainClass>
                             <classpathScope>test</classpathScope>
                         </configuration>
                     </plugin>

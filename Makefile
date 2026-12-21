@@ -7,7 +7,7 @@ COMPOSE := docker compose
 
 .DEFAULT_GOAL := help
 
-.PHONY: help up down logs seed bench eval verify ci reset
+.PHONY: help up down logs seed bench bench-jpa eval verify ci reset
 
 help: ## lista os alvos
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -28,6 +28,9 @@ seed: ## popula dados determinísticos (idempotente)
 
 bench: up seed ## roda o benchmark smoke e salva em benchmarks/
 	bash ./scripts/bench.sh smoke
+
+bench-jpa: up seed ## mede a listagem JPA com o cenário N+1
+	bash ./scripts/bench.sh jpa-n-plus-one
 
 eval: ## roda o harness de avaliação offline
 	bash ./scripts/eval.sh

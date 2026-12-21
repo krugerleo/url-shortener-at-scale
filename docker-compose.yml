@@ -1,12 +1,12 @@
-name: lab-template
+name: url-shortener-at-scale
 
 services:
   # Fonte da verdade; usado pelo JPA/Flyway e pelo seed.
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-lab}
-      POSTGRES_USER: ${POSTGRES_USER:-lab}
+      POSTGRES_DB: ${POSTGRES_DB:-shortener}
+      POSTGRES_USER: ${POSTGRES_USER:-shortener}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
@@ -42,8 +42,8 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_NAME: ${POSTGRES_DB:-lab}
-      DB_USER: ${POSTGRES_USER:-lab}
+      DB_NAME: ${POSTGRES_DB:-shortener}
+      DB_USER: ${POSTGRES_USER:-shortener}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
       REDIS_HOST: redis
       REDIS_PORT: 6379

@@ -1,4 +1,4 @@
-package io.github.krugerleo.labtemplate.eval;
+package io.github.krugerleo.urlshortener.eval;
 
 import java.util.Locale;
 

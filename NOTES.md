@@ -1,42 +1,34 @@
 # NOTES
 
-Registro curto de hipótese → baseline → mudança → resultado → decisão. Um bloco por
-experimento; números sempre com link para a pasta em `benchmarks/`.
+Registro curto de hipótese → baseline → mudança → resultado → decisão. Números só são
+registrados depois de medidos e devem apontar para a execução em `benchmarks/`.
 
-## 2026-12-14 — Baseline do smoke e setup do template
+## POC 3 — baseline e EntityGraph
 
-**Hipótese:** o endpoint mínimo deve responder sob carga moderada, mantendo p95 abaixo
-de 200 ms e taxa de falha abaixo de 1%.
+**Hipótese:** listar 100 links e acessar o proprietário lazy de cada link, com 100
+proprietários distintos, executa 101 statements: um para a lista e um por proprietário.
 
-**Baseline:** primeira medição do smoke em clone limpo; caches locais de Docker e Maven
-já estavam aquecidos. Tempo do clone à conclusão do primeiro benchmark: 7 min 41 s.
+**Experimento:** o baseline inicial contou os statements do Hibernate depois de inserir
+os dados de teste. A versão atual verifica a correção em
+`UrlShortenerApplicationTests.entityGraphLoadsOwnersWithOneStatement`.
 
-**Mudança:** criação do cenário k6 e do fluxo `make bench` (commit `9b78e5d`).
+**Baseline:** 101 statements. O k6 fez 2.493 requests com 2 VUs durante 30 s; p95
+**28,69 ms**, p99 **47,03 ms**, 83,06 requests/s e 0% de falhas. Evidência:
+[`benchmarks/jpa-n-plus-one/20261220T234701Z-unknown`](benchmarks/jpa-n-plus-one/20261220T234701Z-unknown).
 
-**Resultado:** 220.996 requests; p95 1,962 ms; taxa de falha 0,0434%; checks 99,9566%.
-Os thresholds passaram. O resultado detalhado está em
-[`benchmarks/smoke/20261214T164513Z-9b78e5d`](benchmarks/smoke/20261214T164513Z-9b78e5d).
+**Mudança:** `@EntityGraph(attributePaths = "owner")` na consulta do repositório.
 
-**Decisão:** manter o smoke como baseline operacional. A medição local é evidência de
-regressão, não um SLA; repetir em outra máquina e comparar os metadados antes de concluir.
+**Resultado:** o teste passou com 1 statement. Na mesma carga k6, 16.285 requests;
+p95 **3,98 ms**, p99 **6,53 ms**, 542,84 requests/s e 0% de falhas. Evidência:
+[`benchmarks/jpa-n-plus-one/20261221T004435Z-unknown`](benchmarks/jpa-n-plus-one/20261221T004435Z-unknown).
 
-**Links:** benchmark, PR, issue, dashboard.
+**Leitura:** o p95 local caiu 86,1%, mas o dataset de 100 linhas é pequeno e a medição
+é de uma execução por estratégia. O teste de integração prova a contagem de SQL; o k6
+mede latência HTTP, não consultas/segundo no banco. Maven/testes rodaram no JDK 25
+embutido no VS Code com `--release 21`; a aplicação benchmarked rodou em Java 21.0.13.1.
+PostgreSQL 18.6, k6 0.57.0, Docker 29.9.1 e Windows com 16 CPUs reportadas.
 
-## 2026-12-14 — Gate final `make ci`
-
-**Hipótese:** build, testes, avaliação offline e benchmark passam em conjunto no commit
-final da POC.
-
-**Baseline:** limites do smoke: p95 abaixo de 200 ms e falhas abaixo de 1%.
-
-**Mudança:** execução completa de `make ci` no commit `1e2a111`.
-
-**Resultado:** 2 testes Maven passaram; eval aprovou 3/3 casos; benchmark teve 276.379
-requests, p95 de 1,850 ms, taxa de falha de 0,0286% e 99,9714% de checks aprovados.
-O alvo terminou com sucesso e nenhum threshold foi violado. Evidência:
-[`benchmarks/smoke/20261214T165129Z-1e2a111`](benchmarks/smoke/20261214T165129Z-1e2a111).
-
-**Decisão:** gate local concluído. A carga é apenas smoke e não substitui teste de
-capacidade em ambiente controlado.
-
-**Links:** benchmark, PR, issue, dashboard.
+**Trade-off observado:** `EntityGraph` declara o plano de carregamento no repositório e
+resolve bem esta relação to-one. Ainda precisamos verificar o SQL gerado e comparar
+paginação/coleções; `JOIN FETCH`, batch fetch e DTO projection podem ser melhores em
+outros formatos de consulta.

@@ -1,5 +1,9 @@
 # Guia completo da POC 0 — `lab-template`
 
+> Histórico da POC 0: este guia descreve o template original. O schema e a métrica
+> citados abaixo não representam o domínio atual deste repositório; para a POC 3, use
+> o README e o código de `url-shortener-at-scale`.
+
 ## 1. Para que serve
 
 `lab-template` é a base comum para pequenos projetos de backend e IA. A POC demonstra

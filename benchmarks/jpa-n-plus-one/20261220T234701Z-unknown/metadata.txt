@@ -1,0 +1,14 @@
+scenario: jpa-n-plus-one
+generated_at_utc: 20261220T234701Z
+commit: uncommitted
+branch: poc/jpa-tuning
+unknown
+command: ./scripts/bench.sh jpa-n-plus-one
+base_url: http://localhost:8080
+k6_image: grafana/k6:0.57.0
+os: MINGW64_NT-10.0-26300 3.4.10-87d57229.x86_64 x86_64
+cpu_count: 16
+host_java: unknown
+app_java: openjdk version "21.0.13.1" 2026-11-17 LTS
+docker: 29.9.1
+postgres: postgres (PostgreSQL) 18.6
