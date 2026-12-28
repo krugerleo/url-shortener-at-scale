@@ -59,6 +59,18 @@ Requirements: JDK 21, Docker Desktop with its engine running, and GNU Make via G
 `benchmarks/jpa-n-plus-one/`. Compare runs only when hardware, dataset, and scenario match.
 `make verify` includes the test that measures queries against PostgreSQL.
 
+## Secret-scanning CI
+
+CI runs Gitleaks and GitGuardian ggshield. The GitGuardian job requires a GitGuardian API
+key with the `scan` scope, stored in the repository's Actions secrets as
+`GITGUARDIAN_API_KEY`; never commit the key. To block merges when the scan fails, add
+`GitGuardian secret scan` as a required status check for `main` in the repository's
+branch protection rules or ruleset.
+
+GitHub does not provide repository Actions secrets to workflows triggered by pull requests
+from forks. Such a run cannot authenticate to ggshield; do not work around this by exposing
+the key to untrusted pull-request code with `pull_request_target`.
+
 ## Experiment tools
 
 | Tool | Role in this POC |
