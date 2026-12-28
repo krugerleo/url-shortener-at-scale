@@ -67,6 +67,10 @@ key with the `scan` scope, stored in the repository's Actions secrets as
 `GitGuardian secret scan` as a required status check for `main` in the repository's
 branch protection rules or ruleset.
 
+The `.gitguardian.yaml` allowlist ignores only the Compose environment-variable expression
+used for the required database password; it does not disable the generic-password detector
+or exclude `docker-compose.yml`.
+
 GitHub does not provide repository Actions secrets to workflows triggered by pull requests
 from forks. Such a run cannot authenticate to ggshield; do not work around this by exposing
 the key to untrusted pull-request code with `pull_request_target`.

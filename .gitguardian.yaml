@@ -1,0 +1,6 @@
+version: 2
+
+secret:
+  ignored_matches:
+    - name: compose-db-password-env-reference
+      match: '${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}'
