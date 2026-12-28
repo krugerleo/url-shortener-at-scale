@@ -16,8 +16,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Lê um JSONL, executa um ModelClient, compara com o esperado e aplica thresholds.
- * Exit code 1 quando qualquer threshold é violado: é o gate do make eval e do CI.
+ * Reads a JSONL file, runs a ModelClient, compares with the expected output, and applies thresholds.
+ * Exit code 1 when any threshold is violated: the gate for make eval and CI.
  */
 public final class EvalRunner {
 
@@ -120,12 +120,12 @@ public final class EvalRunner {
                 StandardCharsets.UTF_8);
 
         System.out.printf(
-                "eval=%s casos=%d pass_rate=%.3f p50=%dms p95=%dms custo=US$%.4f -> %s%n",
+                "eval=%s cases=%d pass_rate=%.3f p50=%dms p95=%dms cost=US$%.4f -> %s%n",
                 dataset.getFileName(), total, passRate, p50, p95, cost, output);
 
         if (!violations.isEmpty()) {
             for (JsonNode violation : violations) {
-                System.err.println("VIOLADO: " + violation.asString());
+                System.err.println("VIOLATED: " + violation.asString());
             }
             System.exit(1);
         }

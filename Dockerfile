@@ -1,14 +1,14 @@
-# Estágio de build: compila com JDK 21 e baixa dependências antes de copiar o código.
+# Build stage: compiles with JDK 21 and downloads dependencies before copying the code.
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-# O bit de execução não sobrevive a um clone no Windows; garanta antes de rodar.
+# The execute bit does not survive a clone on Windows; set it before running.
 RUN chmod +x mvnw && ./mvnw -q -DskipTests dependency:go-offline
 COPY src src
 RUN ./mvnw -q -DskipTests package
 
-# Estágio final: JRE enxuto, usuário non-root e curl para o healthcheck do compose.
+# Final stage: slim JRE, non-root user, and curl for the Compose health check.
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN apt-get update \

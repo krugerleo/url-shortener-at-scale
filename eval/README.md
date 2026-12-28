@@ -1,17 +1,17 @@
 # Eval harness
 
-Contrato mínimo, reutilizado pelas POCs 10, 14 e 15:
+Minimal contract, reused by POCs 10, 14, and 15:
 
-- `datasets/*.jsonl`: um caso por linha, com `id`, `task`, `input` e `expected`.
-- `thresholds.json`: `min_pass_rate`, `max_p95_ms` e `max_cost_usd`.
-- Implementação: `ModelClient` + `EvalRunner` em `src/test/java/.../eval`.
-- Saída: `eval/results/<timestamp>.json` (ignorado no git, publicado como artefato no CI).
+- `datasets/*.jsonl`: one case per line, with `id`, `task`, `input`, and `expected`.
+- `thresholds.json`: `min_pass_rate`, `max_p95_ms`, and `max_cost_usd`.
+- Implementation: `ModelClient` + `EvalRunner` in `src/test/java/.../eval`.
+- Output: `eval/results/<timestamp>.json` (ignored by Git, published as a CI artifact).
 
-Rodar:
+Run:
 
     ./scripts/eval.sh
 
-Variáveis: `EVAL_DATASET`, `EVAL_THRESHOLDS`, `EVAL_OUT`.
+Variables: `EVAL_DATASET`, `EVAL_THRESHOLDS`, `EVAL_OUT`.
 
-Trocar o cliente: implemente `ModelClient` e instancie no `EvalRunner`. O dataset e o gate
-não mudam.
+To replace the client, implement `ModelClient` and instantiate it in `EvalRunner`. The
+dataset and gate remain unchanged.

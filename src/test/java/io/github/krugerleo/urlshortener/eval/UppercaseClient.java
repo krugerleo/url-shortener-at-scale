@@ -3,8 +3,8 @@ package io.github.krugerleo.urlshortener.eval;
 import java.util.Locale;
 
 /**
- * Stub determinístico do template: não chama LLM, não usa rede e custa zero.
- * Nas POCs de IA, troque por um cliente real mantendo a interface.
+ * Deterministic template stub: does not call an LLM, use the network, or incur costs.
+ * In AI POCs, replace it with a real client while preserving the interface.
  */
 public final class UppercaseClient implements ModelClient {
 

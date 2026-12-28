@@ -1,0 +1,76 @@
+Pager usage is off.
+ANALYZE
+ANALYZE
+      indexrelname      | index_size 
+------------------------+------------
+ short_url_code_key     | 39 MB
+ short_url_owner_id_idx | 6840 kB
+ short_url_pkey         | 21 MB
+(3 rows)
+
+Hot owner: bench-owner-0001
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=9773.69..9773.81 rows=50 width=98) (actual time=34.282..34.289 rows=50.00 loops=1)
+   Buffers: shared hit=13330 read=45
+   InitPlan 1
+     ->  Index Scan using url_owner_name_key on url_owner url_owner_1  (cost=0.28..8.29 rows=1 width=8) (actual time=0.025..0.025 rows=1.00 loops=1)
+           Index Cond: ((name)::text = 'bench-owner-0001'::text)
+           Index Searches: 1
+           Buffers: shared hit=3
+   ->  Sort  (cost=9765.39..9777.19 rows=4717 width=98) (actual time=34.281..34.284 rows=50.00 loops=1)
+         Sort Key: short_url.created_at DESC, short_url.id DESC
+         Sort Method: top-N heapsort  Memory: 34kB
+         Buffers: shared hit=13330 read=45
+         ->  Nested Loop  (cost=57.26..9608.70 rows=4717 width=98) (actual time=5.634..25.640 rows=50000.00 loops=1)
+               Buffers: shared hit=13330 read=45
+               ->  Index Scan using url_owner_pkey on url_owner  (cost=0.28..8.29 rows=1 width=25) (actual time=0.041..0.044 rows=1.00 loops=1)
+                     Index Cond: (id = (InitPlan 1).col1)
+                     Index Searches: 1
+                     Buffers: shared hit=6
+               ->  Bitmap Heap Scan on short_url  (cost=56.98..9553.24 rows=4717 width=73) (actual time=5.590..18.863 rows=50000.00 loops=1)
+                     Recheck Cond: (owner_id = (InitPlan 1).col1)
+                     Heap Blocks: exact=13324
+                     Buffers: shared hit=13324 read=45
+                     ->  Bitmap Index Scan on short_url_owner_id_idx  (cost=0.00..55.80 rows=4717 width=0) (actual time=3.669..3.669 rows=50000.00 loops=1)
+                           Index Cond: (owner_id = (InitPlan 1).col1)
+                           Index Searches: 1
+                           Buffers: shared read=45
+ Planning:
+   Buffers: shared hit=68 read=1
+ Planning Time: 0.811 ms
+ Execution Time: 34.524 ms
+(29 rows)
+
+Long-tail owner: bench-owner-0999
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=9773.69..9773.81 rows=50 width=98) (actual time=1.174..1.180 rows=50.00 loops=1)
+   Buffers: shared hit=1027 read=3
+   InitPlan 1
+     ->  Index Scan using url_owner_name_key on url_owner url_owner_1  (cost=0.28..8.29 rows=1 width=8) (actual time=0.018..0.019 rows=1.00 loops=1)
+           Index Cond: ((name)::text = 'bench-owner-0999'::text)
+           Index Searches: 1
+           Buffers: shared hit=3
+   ->  Sort  (cost=9765.39..9777.19 rows=4717 width=98) (actual time=1.174..1.176 rows=50.00 loops=1)
+         Sort Key: short_url.created_at DESC, short_url.id DESC
+         Sort Method: top-N heapsort  Memory: 36kB
+         Buffers: shared hit=1027 read=3
+         ->  Nested Loop  (cost=57.26..9608.70 rows=4717 width=98) (actual time=0.433..1.008 rows=1020.00 loops=1)
+               Buffers: shared hit=1027 read=3
+               ->  Index Scan using url_owner_pkey on url_owner  (cost=0.28..8.29 rows=1 width=25) (actual time=0.033..0.034 rows=1.00 loops=1)
+                     Index Cond: (id = (InitPlan 1).col1)
+                     Index Searches: 1
+                     Buffers: shared hit=6
+               ->  Bitmap Heap Scan on short_url  (cost=56.98..9553.24 rows=4717 width=73) (actual time=0.397..0.837 rows=1020.00 loops=1)
+                     Recheck Cond: (owner_id = (InitPlan 1).col1)
+                     Heap Blocks: exact=1020
+                     Buffers: shared hit=1021 read=3
+                     ->  Bitmap Index Scan on short_url_owner_id_idx  (cost=0.00..55.80 rows=4717 width=0) (actual time=0.296..0.296 rows=1020.00 loops=1)
+                           Index Cond: (owner_id = (InitPlan 1).col1)
+                           Index Searches: 1
+                           Buffers: shared hit=1 read=3
+ Planning Time: 0.198 ms
+ Execution Time: 1.299 ms
+(27 rows)
+

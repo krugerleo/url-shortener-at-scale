@@ -1,0 +1,37 @@
+{
+  "scenario": "postgres-tuning",
+  "base_url": "http://host.docker.internal:8080",
+  "owner_name": "bench-owner-0999",
+  "page": 0,
+  "generated_at": "2026-12-21T23:03:08.219Z",
+  "metrics": {
+    "http_reqs": {
+      "count": 1501,
+      "rate": 50.03045167103958
+    },
+    "http_req_failed": {
+      "fails": 1501,
+      "rate": 0,
+      "passes": 0
+    },
+    "http_req_duration": {
+      "avg": 2.7954230346435667,
+      "min": 2.109636,
+      "med": 2.646748,
+      "p(50)": 2.646748,
+      "p(90)": 3.351848,
+      "p(95)": 3.734105,
+      "p(99)": 4.585285,
+      "max": 12.331635
+    },
+    "dropped_iterations": {
+      "count": 0,
+      "rate": 0
+    },
+    "checks": {
+      "passes": 3002,
+      "fails": 0,
+      "rate": 1
+    }
+  }
+}

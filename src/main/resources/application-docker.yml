@@ -1,4 +1,4 @@
-# Profile ativado pelo compose. Só ajusta o que é específico do container.
+# Profile activated by Compose. Only adjusts container-specific settings.
 management:
   endpoint:
     health:

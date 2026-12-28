@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila as classes de teste e roda o EvalRunner no profile eval.
+# Compiles the test classes and runs EvalRunner in the eval profile.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
