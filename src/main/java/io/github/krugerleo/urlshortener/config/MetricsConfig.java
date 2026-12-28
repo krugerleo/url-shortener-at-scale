@@ -18,14 +18,12 @@ public class MetricsConfig {
         BuildProperties build = buildProperties.getIfAvailable();
         String version = build != null ? build.getVersion() : "dev";
 
-        // Valor fixo em 1: as labels é que carregam versão e commit. Padrão "info
-        // metric".
-        // Nome sem sufixo `_info`: o cliente Prometheus do Boot 4 remove esse sufixo,
-        // então
-        // `url_shortener_build_info` sairia como `url_shortener_build` e o nome do
-        // código não bateria com o painel.
+        // Fixed value of 1: the labels carry the version and commit. The default "info
+        // metric" name has no `_info` suffix: Boot 4's Prometheus client removes it,
+        // so `url_shortener_build_info` would become `url_shortener_build` and no longer
+        // match the name used by the dashboard.
         Gauge.builder("url_shortener_build", () -> 1.0)
-                .description("Sempre 1; version e commit identificam o build em execução")
+                .description("Always 1; version and commit identify the running build")
                 .tags("version", version, "commit", commit)
                 .register(registry);
     }

@@ -1,4 +1,4 @@
--- Determinístico e idempotente: cada link tem um proprietário distinto para expor N+1.
+-- Deterministic and idempotent: each link has a distinct owner to expose N+1.
 insert into url_owner (name)
 select
     'owner-' || i

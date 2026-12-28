@@ -4,12 +4,12 @@ import { check } from 'k6';
 export const options = {
   stages: [
     { duration: '30s', target: 10 }, // warmup
-    { duration: '1m',  target: 10 }, // medição
-    { duration: '10s', target: 0 },  // rampa de saída
+    { duration: '1m',  target: 10 }, // measurement
+    { duration: '10s', target: 0 },  // ramp-down
   ],
   thresholds: {
-    http_req_failed:   ['rate<0.01'],  // menos de 1% de erro
-    http_req_duration: ['p(95)<200'],  // p95 abaixo de 200 ms
+    http_req_failed:   ['rate<0.01'],  // less than 1% errors
+    http_req_duration: ['p(95)<200'],  // p95 below 200 ms
   },
   summaryTrendStats: ['avg', 'min', 'med', 'p(50)', 'p(90)', 'p(95)', 'p(99)', 'max'],
 };
@@ -20,11 +20,11 @@ const OUT_DIR = __ENV.OUT_DIR || 'benchmarks/smoke';
 export default function () {
   const res = http.get(`${BASE_URL}/api/ping`, {
     tags: { endpoint: 'ping' },
-    timeout: '5s', // não deixa uma conexão travada segurar o VU por 60s no fim do teste
+    timeout: '5s', // Prevents a stalled connection from holding the VU for 60s at the end of the test.
   });
   check(res, {
     'status 200': (r) => r.status === 200,
-    'corpo com status ok': (r) => r.status === 200 && r.json('status') === 'ok',
+    'body has ok status': (r) => r.status === 200 && r.json('status') === 'ok',
   });
 }
 
@@ -44,6 +44,6 @@ export function handleSummary(data) {
 
   return {
     [`${OUT_DIR}/summary.json`]: JSON.stringify(summary, null, 2),
-    stdout: `resultado salvo em ${OUT_DIR}/summary.json\n`,
+    stdout: `result saved to ${OUT_DIR}/summary.json\n`,
   };
 }

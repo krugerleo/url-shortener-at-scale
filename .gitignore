@@ -2,7 +2,7 @@
 target/
 *.log
 
-# Ambiente local: só o .env.example é versionado
+# Local environment: only .env.example is versioned
 .env
 
 # IDE
@@ -10,9 +10,9 @@ target/
 *.iml
 .vscode/
 
-# Sistema
+# Operating system
 .DS_Store
 Thumbs.db
 
-# Saída do eval: fica como artefato do CI, não no git
+# Eval output: kept as a CI artifact, not in Git
 eval/results/

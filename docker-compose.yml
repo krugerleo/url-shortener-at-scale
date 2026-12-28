@@ -1,7 +1,7 @@
 name: url-shortener-at-scale
 
 services:
-  # Fonte da verdade; usado pelo JPA/Flyway e pelo seed.
+  # Source of truth; used by JPA/Flyway and the seed.
   postgres:
     image: postgres:18-alpine
     environment:
@@ -11,9 +11,9 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      # PostgreSQL 18 mudou o PGDATA para /var/lib/postgresql/18/docker e o VOLUME para
-      # /var/lib/postgresql. Montar em /var/lib/postgresql/data cria volume anônimo e o
-      # dado não persiste entre recriações do container.
+      # PostgreSQL 18 moved PGDATA to /var/lib/postgresql/18/docker and VOLUME to
+      # /var/lib/postgresql. Mounting /var/lib/postgresql/data creates an anonymous
+      # volume, and data does not persist when the container is recreated.
       - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -21,7 +21,7 @@ services:
       timeout: 3s
       retries: 30
 
-  # Cache; usado pela POC 2 e pelo health check do template.
+  # Cache; used by POC 2 and the template health check.
   redis:
     image: redis:8-alpine
     command: ["redis-server", "--appendonly", "yes"]
@@ -35,7 +35,7 @@ services:
       timeout: 3s
       retries: 30
 
-  # Sobe a aplicação junto com a infraestrutura para provar o "docker compose up" completo.
+  # Starts the application with the infrastructure to verify the full "docker compose up".
   app:
     build: .
     environment:
@@ -44,7 +44,7 @@ services:
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-shortener}
       DB_USER: ${POSTGRES_USER:-shortener}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       APP_VERSION: ${APP_VERSION:-local}
@@ -57,13 +57,13 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      # /actuator/health agrega db e redis; readiness sozinho só olha o estado da app.
+      # /actuator/health aggregates db and redis; readiness alone only checks the app state.
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
       interval: 5s
       timeout: 3s
       retries: 30
 
 volumes:
-  # Persistem banco e cache entre execuções; `make reset` apaga os dois.
+  # Persist the database and cache between runs; `make reset` deletes both.
   pgdata:
   redisdata:

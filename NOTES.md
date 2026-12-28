@@ -1,34 +1,34 @@
 # NOTES
 
-Registro curto de hipótese → baseline → mudança → resultado → decisão. Números só são
-registrados depois de medidos e devem apontar para a execução em `benchmarks/`.
+Brief record of hypothesis → baseline → change → result → decision. Record numbers only
+after measuring them, and link to the run in `benchmarks/`.
 
-## POC 3 — baseline e EntityGraph
+## POC 3 — baseline and EntityGraph
 
-**Hipótese:** listar 100 links e acessar o proprietário lazy de cada link, com 100
-proprietários distintos, executa 101 statements: um para a lista e um por proprietário.
+**Hypothesis:** listing 100 links and accessing each link's lazy owner, with 100
+distinct owners, executes 101 statements: one for the list and one per owner.
 
-**Experimento:** o baseline inicial contou os statements do Hibernate depois de inserir
-os dados de teste. A versão atual verifica a correção em
+**Experiment:** the initial baseline counted Hibernate statements after inserting
+the test data. The current version verifies the behavior in
 `UrlShortenerApplicationTests.entityGraphLoadsOwnersWithOneStatement`.
 
-**Baseline:** 101 statements. O k6 fez 2.493 requests com 2 VUs durante 30 s; p95
-**28,69 ms**, p99 **47,03 ms**, 83,06 requests/s e 0% de falhas. Evidência:
+**Baseline:** 101 statements. k6 made 2,493 requests with 2 VUs over 30 s; p95
+**28.69 ms**, p99 **47.03 ms**, 83.06 requests/s, and 0% failures. Evidence:
 [`benchmarks/jpa-n-plus-one/20261220T234701Z-unknown`](benchmarks/jpa-n-plus-one/20261220T234701Z-unknown).
 
-**Mudança:** `@EntityGraph(attributePaths = "owner")` na consulta do repositório.
+**Change:** `@EntityGraph(attributePaths = "owner")` on the repository query.
 
-**Resultado:** o teste passou com 1 statement. Na mesma carga k6, 16.285 requests;
-p95 **3,98 ms**, p99 **6,53 ms**, 542,84 requests/s e 0% de falhas. Evidência:
+**Result:** the test passed with 1 statement. Under the same k6 load, 16,285 requests;
+p95 **3.98 ms**, p99 **6.53 ms**, 542.84 requests/s, and 0% failures. Evidence:
 [`benchmarks/jpa-n-plus-one/20261221T004435Z-unknown`](benchmarks/jpa-n-plus-one/20261221T004435Z-unknown).
 
-**Leitura:** o p95 local caiu 86,1%, mas o dataset de 100 linhas é pequeno e a medição
-é de uma execução por estratégia. O teste de integração prova a contagem de SQL; o k6
-mede latência HTTP, não consultas/segundo no banco. Maven/testes rodaram no JDK 25
-embutido no VS Code com `--release 21`; a aplicação benchmarked rodou em Java 21.0.13.1.
-PostgreSQL 18.6, k6 0.57.0, Docker 29.9.1 e Windows com 16 CPUs reportadas.
+**Interpretation:** local p95 dropped by 86.1%, but the 100-row dataset is small and
+there was only one run per strategy. The integration test proves the SQL statement
+count; k6 measures HTTP latency, not database queries per second. Maven/tests ran on
+JDK 25 embedded in VS Code with `--release 21`; the benchmarked application ran on Java
+21.0.13.1. PostgreSQL 18.6, k6 0.57.0, Docker 29.9.1, and Windows with 16 reported CPUs.
 
-**Trade-off observado:** `EntityGraph` declara o plano de carregamento no repositório e
-resolve bem esta relação to-one. Ainda precisamos verificar o SQL gerado e comparar
-paginação/coleções; `JOIN FETCH`, batch fetch e DTO projection podem ser melhores em
-outros formatos de consulta.
+**Observed trade-off:** `EntityGraph` declares the loading plan in the repository and
+works well for this to-one relationship. We still need to inspect the generated SQL and
+compare pagination/collections; `JOIN FETCH`, batch fetch, and DTO projection may be
+better for other query shapes.

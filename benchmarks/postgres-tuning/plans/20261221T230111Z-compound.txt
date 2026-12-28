@@ -1,0 +1,66 @@
+Pager usage is off.
+ANALYZE
+ANALYZE
+          indexrelname          | index_size 
+--------------------------------+------------
+ short_url_code_key             | 39 MB
+ short_url_owner_created_id_idx | 39 MB
+ short_url_pkey                 | 21 MB
+(3 rows)
+
+Hot owner: bench-owner-0001
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=8.99..181.38 rows=50 width=98) (actual time=0.079..0.134 rows=50.00 loops=1)
+   Buffers: shared hit=56 read=3
+   InitPlan 1
+     ->  Index Scan using url_owner_name_key on url_owner url_owner_1  (cost=0.28..8.29 rows=1 width=8) (actual time=0.018..0.018 rows=1.00 loops=1)
+           Index Cond: ((name)::text = 'bench-owner-0001'::text)
+           Index Searches: 1
+           Buffers: shared hit=3
+   ->  Nested Loop  (cost=0.70..16263.85 rows=4717 width=98) (actual time=0.078..0.130 rows=50.00 loops=1)
+         Buffers: shared hit=56 read=3
+         ->  Index Scan using short_url_owner_created_id_idx on short_url  (cost=0.42..16196.60 rows=4717 width=73) (actual time=0.052..0.091 rows=50.00 loops=1)
+               Index Cond: (owner_id = (InitPlan 1).col1)
+               Index Searches: 1
+               Buffers: shared hit=53 read=3
+         ->  Materialize  (cost=0.28..8.30 rows=1 width=25) (actual time=0.001..0.001 rows=1.00 loops=50)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=3
+               ->  Index Scan using url_owner_pkey on url_owner  (cost=0.28..8.29 rows=1 width=25) (actual time=0.012..0.013 rows=1.00 loops=1)
+                     Index Cond: (id = (InitPlan 1).col1)
+                     Index Searches: 1
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=68 read=1
+ Planning Time: 0.715 ms
+ Execution Time: 0.196 ms
+(24 rows)
+
+Long-tail owner: bench-owner-0999
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=8.99..181.38 rows=50 width=98) (actual time=0.089..0.155 rows=50.00 loops=1)
+   Buffers: shared hit=57 read=2
+   InitPlan 1
+     ->  Index Scan using url_owner_name_key on url_owner url_owner_1  (cost=0.28..8.29 rows=1 width=8) (actual time=0.023..0.024 rows=1.00 loops=1)
+           Index Cond: ((name)::text = 'bench-owner-0999'::text)
+           Index Searches: 1
+           Buffers: shared hit=3
+   ->  Nested Loop  (cost=0.70..16263.85 rows=4717 width=98) (actual time=0.089..0.150 rows=50.00 loops=1)
+         Buffers: shared hit=57 read=2
+         ->  Index Scan using short_url_owner_created_id_idx on short_url  (cost=0.42..16196.60 rows=4717 width=73) (actual time=0.056..0.103 rows=50.00 loops=1)
+               Index Cond: (owner_id = (InitPlan 1).col1)
+               Index Searches: 1
+               Buffers: shared hit=54 read=2
+         ->  Materialize  (cost=0.28..8.30 rows=1 width=25) (actual time=0.001..0.001 rows=1.00 loops=50)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=3
+               ->  Index Scan using url_owner_pkey on url_owner  (cost=0.28..8.29 rows=1 width=25) (actual time=0.015..0.016 rows=1.00 loops=1)
+                     Index Cond: (id = (InitPlan 1).col1)
+                     Index Searches: 1
+                     Buffers: shared hit=3
+ Planning Time: 0.136 ms
+ Execution Time: 0.235 ms
+(22 rows)
+

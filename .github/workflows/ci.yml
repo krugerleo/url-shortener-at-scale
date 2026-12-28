@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Build + testes + Testcontainers; é o gate principal do PR.
+  # Build + tests + Testcontainers; the main PR gate.
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Garantir execução dos scripts
+      - name: Ensure scripts are executable
         run: chmod +x mvnw scripts/*.sh
       - run: ./mvnw -B verify
       - uses: actions/upload-artifact@v4
@@ -33,7 +33,7 @@ jobs:
           name: surefire
           path: target/surefire-reports
 
-  # gitleaks; bloqueia segredo no diff antes do merge.
+  # gitleaks; blocks secrets in the diff before merging.
   secrets:
     runs-on: ubuntu-24.04
     steps:
@@ -44,7 +44,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Harness offline; gate de qualidade reutilizado pelas POCs de IA.
+  # Offline harness; quality gate reused by the AI POCs.
   eval:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -55,7 +55,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Garantir execução dos scripts
+      - name: Ensure scripts are executable
         run: chmod +x mvnw scripts/*.sh
       - run: ./scripts/eval.sh
       - uses: actions/upload-artifact@v4

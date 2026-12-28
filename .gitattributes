@@ -1,4 +1,4 @@
-# Normaliza texto e força LF nos scripts; evita "bad interpreter" no Linux/CI.
+# Normalize text and enforce LF in scripts; avoids "bad interpreter" on Linux/CI.
 * text=auto
 *.sh text eol=lf
 mvnw text eol=lf

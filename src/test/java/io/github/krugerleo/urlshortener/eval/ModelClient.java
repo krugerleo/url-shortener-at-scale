@@ -2,9 +2,9 @@ package io.github.krugerleo.urlshortener.eval;
 
 public interface ModelClient {
 
-    /** Nome versionado da implementação; entra no resultado para comparação. */
+    /** Versioned implementation name; included in the result for comparison. */
     String name();
 
-    /** Recebe o input do dataset e devolve saída, latência e custo. */
+    /** Receives dataset input and returns output, latency, and cost. */
     Completion complete(String input);
 }

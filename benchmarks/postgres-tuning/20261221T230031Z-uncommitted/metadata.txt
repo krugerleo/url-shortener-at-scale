@@ -1,0 +1,14 @@
+scenario: postgres-tuning
+index_variant: single-column
+generated_at_utc: 20261221T230031Z
+commit: uncommitted
+branch: poc/postgres-tuning
+command: ./scripts/bench.sh postgres-tuning
+base_url: http://localhost:8080
+k6_image: grafana/k6:0.57.0
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+cpu_count: 16
+host_java: unknown
+app_java: openjdk version "21.0.13.1" 2026-11-17 LTS
+docker: 29.9.1
+postgres: postgres (PostgreSQL) 18.6

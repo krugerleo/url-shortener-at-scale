@@ -45,6 +45,6 @@ export function handleSummary(data) {
 
   return {
     [`${OUT_DIR}/summary.json`]: JSON.stringify(summary, null, 2),
-    stdout: `resultado salvo em ${OUT_DIR}/summary.json\n`,
+    stdout: `result saved to ${OUT_DIR}/summary.json\n`,
   };
 }

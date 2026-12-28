@@ -1,36 +1,52 @@
 # URL Shortener at Scale
 
-Laboratório incremental de performance para uma API de encurtamento de URLs.
-O primeiro capítulo reproduz o problema de N+1 no JPA/Hibernate antes de comparar
-estratégias de carregamento.
+Incremental performance lab for a URL-shortening API.
+The first chapter reproduces the N+1 problem in JPA/Hibernate before comparing
+loading strategies.
 
-## POC 3 — baseline de N+1
+## POC 3 — N+1 baseline
 
-`GET /api/v1/urls` lista links e inclui o nome do proprietário. A relação
-`ShortUrl.owner` é `LAZY`; ao acessar o nome de cada proprietário, o Hibernate pode
-executar uma consulta adicional por link.
+`GET /api/v1/urls` lists links and includes the owner's name. The
+`ShortUrl.owner` relationship is `LAZY`; accessing each owner's name can cause Hibernate
+to execute an additional query for every link.
 
-O teste de integração insere 100 links com 100 proprietários distintos e verifica o
-número de statements SQL via Hibernate Statistics. Isso isola o custo de consultas do
-seed e deixa o resultado reproduzível em PostgreSQL real via Testcontainers.
+The integration test inserts 100 links with 100 distinct owners and checks the
+number of SQL statements using Hibernate Statistics. This isolates query costs from the
+seed and makes the result reproducible against real PostgreSQL via Testcontainers.
 
-| Estratégia | SQL para 100 links | Requests k6 (2 VUs/30 s) | p95 | Falhas |
+| Strategy | SQL for 100 links | k6 requests (2 VUs/30 s) | p95 | Failures |
 | --- | ---: | ---: | ---: | ---: |
-| Lazy access (baseline) | 101 | 2.493 | 28,69 ms | 0% |
-| `EntityGraph(owner)` | 1 | 16.285 | 3,98 ms | 0% |
+| Lazy access (baseline) | 101 | 2,493 | 28.69 ms | 0% |
+| `EntityGraph(owner)` | 1 | 16,285 | 3.98 ms | 0% |
 
-Nesta execução local, o p95 caiu 86,1%. O dataset é pequeno e os números de latência
-são referências do ambiente, não promessas de produção; a contagem SQL é a evidência
-direta de que a relação deixou de gerar uma consulta por link. Resultados:
-[baseline](benchmarks/jpa-n-plus-one/20261220T234701Z-unknown) e
+In this local run, p95 dropped by 86.1%. The dataset is small, and the latency numbers
+are environment-specific references, not production promises; the SQL count is direct
+evidence that the relationship no longer generates one query per link. Results:
+[baseline](benchmarks/jpa-n-plus-one/20261220T234701Z-unknown) and
 [EntityGraph](benchmarks/jpa-n-plus-one/20261221T004435Z-unknown).
 
-## Rodar localmente
+The full methodology, commands, environment, and limitations are documented in
+[docs/poc-3-measurements.md](docs/poc-3-measurements.md).
 
-Requisitos: JDK 21, Docker Desktop com o engine iniciado e GNU Make via Git Bash/WSL.
+## POC 8 — PostgreSQL composite index
 
-1. Copie `.env.example` para `.env` e defina `POSTGRES_PASSWORD`.
-2. Na raiz do projeto, execute:
+With 1 million URLs, we compare paginated owner listings using the
+`owner_id` single-column index and the `(owner_id, created_at DESC, id DESC)` composite
+index. In a warmed local run, p95 for the hot account dropped from 36.11 ms to 4.12 ms;
+for the long-tail account, from 5.58 ms to 3.73 ms. The composite index occupied 39 MB,
+compared with 6,840 kB for the single-column index—a trade-off of space and write cost
+for more efficient sorting in this query.
+
+The numbers are indicative: each combination had one 30-second run at 50 req/s
+on a local machine, with no concurrent write load. Methodology, plans, trade-offs,
+and commands are documented in [docs/poc-8-postgres-tuning.md](docs/poc-8-postgres-tuning.md).
+
+## Run locally
+
+Requirements: JDK 21, Docker Desktop with its engine running, and GNU Make via Git Bash/WSL.
+
+1. Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD`.
+2. From the project root, run:
 
    ```bash
    make up
@@ -39,25 +55,25 @@ Requisitos: JDK 21, Docker Desktop com o engine iniciado e GNU Make via Git Bash
    make bench-jpa
    ```
 
-`make bench-jpa` roda k6 contra a listagem e salva resultado e metadados em
-`benchmarks/jpa-n-plus-one/`. Compare as execuções somente no mesmo hardware, dataset e
-cenário. `make verify` inclui o teste que mede as consultas no PostgreSQL.
+`make bench-jpa` runs k6 against the listing endpoint and saves results and metadata to
+`benchmarks/jpa-n-plus-one/`. Compare runs only when hardware, dataset, and scenario match.
+`make verify` includes the test that measures queries against PostgreSQL.
 
-## Ferramentas do experimento
+## Experiment tools
 
-| Ferramenta | Papel nesta POC |
+| Tool | Role in this POC |
 | --- | --- |
-| Spring Data JPA + Hibernate | Mapeiam a relação lazy e executam as consultas observadas. |
-| PostgreSQL + Flyway | Fornecem schema e dados reproduzíveis no banco alvo. |
-| Hibernate Statistics | Conta os prepared statements gerados pelo ORM. |
-| Testcontainers | Executa o teste de integração com PostgreSQL real, sem H2. |
-| k6 | Mede latência e erros do endpoint sob carga. |
+| Spring Data JPA + Hibernate | Map the lazy relationship and execute the observed queries. |
+| PostgreSQL + Flyway | Provide the schema and reproducible data in the target database. |
+| Hibernate Statistics | Counts prepared statements generated by the ORM. |
+| Testcontainers | Runs the integration test against real PostgreSQL, without H2. |
+| k6 | Measures endpoint latency and errors under load. |
 
-O próximo passo do experimento é comparar `EntityGraph`, `JOIN FETCH`, batch fetch e
-DTO projection, mantendo o mesmo dataset e os mesmos critérios de medição.
+The next experiment step is to compare `EntityGraph`, `JOIN FETCH`, batch fetch, and
+DTO projection while keeping the same dataset and measurement criteria.
 
-## Infraestrutura herdada do template
+## Infrastructure inherited from the template
 
-`GET /api/ping`, Actuator, Redis, Docker Compose, CI e o harness offline continuam como
-suporte reutilizável para os próximos capítulos. O `.env` local não deve ser versionado;
-nenhuma senha ou credencial deve entrar no repositório.
+`GET /api/ping`, Actuator, Redis, Docker Compose, CI, and the offline harness remain
+reusable support for future chapters. The local `.env` must not be committed; no password
+or credential should be added to the repository.

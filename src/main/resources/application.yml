@@ -2,17 +2,17 @@ spring:
   application:
     name: url-shortener-at-scale
   datasource:
-    # Host/porta/banco vêm do ambiente com defaults para rodar fora do Docker.
+    # Host/port/database come from the environment, with defaults for running outside Docker.
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:shortener}
     username: ${DB_USER:shortener}
-    # Sem valor default: defina DB_PASSWORD no ambiente ou no .env.
+    # No default value: set DB_PASSWORD in the environment or in .env.
     password: ${DB_PASSWORD:}
     hikari:
       maximum-pool-size: 10
   jpa:
     open-in-view: false
     hibernate:
-      # O schema é do Flyway; o Hibernate só valida. Nunca use update em produção.
+      # Flyway owns the schema; Hibernate only validates it. Never use update in production.
       ddl-auto: validate
     properties:
       hibernate:
